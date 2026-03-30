@@ -1,0 +1,71 @@
+# Research Report Template
+# Defines the required sections, their order, and minimum content expectations
+
+report:
+  metadata:
+    required_fields:
+      - title
+      - research_question
+      - date
+      - overall_confidence      # e.g. "High (0.85)", "Moderate (0.72)"
+      - total_sources_cited
+      - pipeline_run_id         # from AO task ID if available
+
+  sections:
+    - id: executive_summary
+      title: "Executive Summary"
+      required: true
+      min_sentences: 3
+      max_sentences: 5
+      must_include:
+        - the research question
+        - the primary finding
+        - confidence level
+        - the most important caveat
+
+    - id: methodology
+      title: "Research Methodology"
+      required: true
+      must_include:
+        - how the question was decomposed
+        - types of sources consulted
+        - how evidence was evaluated
+        - number of research rounds (if multiple)
+
+    - id: findings
+      title: "Key Findings"
+      required: true
+      structure: per_finding
+      per_finding_must_include:
+        - clear claim statement
+        - supporting evidence with inline citations
+        - explicit confidence level
+        - caveats or limitations
+
+    - id: synthesis
+      title: "Synthesis"
+      required: true
+      must_include:
+        - integrated thesis
+        - how findings relate to each other
+        - what the findings mean together (not just individually)
+        - implications
+
+    - id: limitations
+      title: "Limitations and Open Questions"
+      required: true
+      must_include:
+        - evidence gaps acknowledged
+        - what this research cannot answer
+        - suggested future research directions
+
+    - id: references
+      title: "References"
+      required: true
+      format: "## References\n\n[CitationKey] Author(s). (Year). *Title*. Publisher/URL."
+      must_include_all_cited_sources: true
+
+  citation_style:
+    inline: "[AuthorYear]"          # e.g. [Kela2024]
+    reference_format: "[AuthorYear] LastName, F. (Year). *Title*. Source. URL"
+    multiple_authors: "et al. after 3+ authors"

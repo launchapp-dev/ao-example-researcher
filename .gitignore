@@ -1,0 +1,8 @@
+# Runtime research data — gitignored, keep structure
+data/*.json
+reports/*.md
+reports/*.json
+
+# Keep placeholder files
+!data/.gitkeep
+!reports/.gitkeep

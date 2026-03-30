@@ -1,0 +1,68 @@
+default_workflow_ref: deep-research
+
+workflows:
+  - id: deep-research
+    name: "Deep Research"
+    description: "Full pipeline — question decomposition, source gathering, evidence analysis, sufficiency gating (with rework loops), synthesis, report writing, and output formatting. Use for complex, multi-faceted research questions."
+    phases:
+      - decompose-question
+      - gather-sources
+      - analyze-evidence
+      - judge-sufficiency:
+          on_verdict:
+            insufficient:
+              target: gather-sources
+            partial:
+              target: gather-sources
+          max_rework_attempts: 3
+      - synthesize-findings
+      - write-report
+      - format-output
+    post_success:
+      merge:
+        strategy: squash
+        target_branch: main
+        create_pr: true
+        auto_merge: true
+        cleanup_worktree: true
+
+  - id: quick-research
+    name: "Quick Research"
+    description: "Lightweight pipeline — question decomposition, source gathering, synthesis, report writing. No evidence analysis or sufficiency gate. Use for simpler questions or when speed matters more than depth."
+    phases:
+      - decompose-question
+      - gather-sources
+      - synthesize-findings
+      - write-report
+      - format-output
+    post_success:
+      merge:
+        strategy: squash
+        target_branch: main
+        create_pr: true
+        auto_merge: true
+        cleanup_worktree: true
+
+  - id: extend-research
+    name: "Extend Research"
+    description: "Starts from existing sources — skips decomposition, runs another gather round (targeting gaps), then full analysis → sufficiency → synthesis → report. Use when initial research was too narrow or new information has emerged."
+    phases:
+      - gather-sources
+      - analyze-evidence
+      - judge-sufficiency:
+          on_verdict:
+            insufficient:
+              target: gather-sources
+            partial:
+              target: gather-sources
+          max_rework_attempts: 2
+      - synthesize-findings
+      - write-report
+      - format-output
+    post_success:
+      merge:
+        strategy: squash
+        target_branch: main
+        create_pr: true
+        auto_merge: true
+        cleanup_worktree: true

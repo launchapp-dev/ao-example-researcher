@@ -1,0 +1,122 @@
+{
+  "note": "Pre-gathered sources for testing the pipeline without live web search. These represent the kind of sources the source-gatherer would collect for the UBI sample question.",
+  "gathered_at": "2026-03-30T10:00:00Z",
+  "sources": [
+    {
+      "id": "src-001",
+      "sub_question_id": "sq-001",
+      "title": "Finland's Basic Income Experiment: Final Results",
+      "url": "https://julkaisut.valtioneuvosto.fi/handle/10024/161361",
+      "author": "Kela Research Institute",
+      "date": "2020-05-06",
+      "type": "research_paper",
+      "key_claims": [
+        {
+          "claim": "UBI recipients showed no statistically significant reduction in employment compared to control group",
+          "evidence_type": "empirical",
+          "quote": "Employment days did not differ statistically significantly between the study group and the control group.",
+          "page_or_section": "Results, Section 3.2"
+        },
+        {
+          "claim": "Recipients reported significantly higher wellbeing, trust in institutions, and reduced mental health issues",
+          "evidence_type": "empirical",
+          "quote": "The basic income recipients perceived their own health as better and experienced fewer problems related to depression and anxiety.",
+          "page_or_section": "Wellbeing Results, Section 4.1"
+        }
+      ],
+      "credibility_signals": ["peer-reviewed", "government-funded", "large-sample", "randomized-control-trial"],
+      "relevance_score": 0.97
+    },
+    {
+      "id": "src-002",
+      "sub_question_id": "sq-001",
+      "title": "Stockton SEED Demonstration: Preliminary Analysis",
+      "url": "https://www.stocktondemonstration.org/reports",
+      "author": "Stockton Economic Empowerment Demonstration",
+      "date": "2021-03-03",
+      "type": "research_paper",
+      "key_claims": [
+        {
+          "claim": "Full-time employment among recipients increased from 28% to 40% over the study period",
+          "evidence_type": "empirical",
+          "quote": "Among SEED recipients, full-time employment grew from 28% to 40%, compared to 25% to 37% in the control group.",
+          "page_or_section": "Employment Outcomes, p. 12"
+        }
+      ],
+      "credibility_signals": ["research-institute", "independent-evaluation", "longitudinal"],
+      "relevance_score": 0.93
+    },
+    {
+      "id": "src-003",
+      "sub_question_id": "sq-002",
+      "title": "The Cost of Universal Basic Income: Fiscal Analysis",
+      "url": "https://rooseveltinstitute.org/publications/ubi-fiscal-analysis",
+      "author": "Roosevelt Institute",
+      "date": "2020-08-15",
+      "type": "research_institute",
+      "key_claims": [
+        {
+          "claim": "A $12,000/year UBI for all US adults would cost approximately $3.8 trillion annually before any funding mechanism",
+          "evidence_type": "modeling",
+          "quote": "The gross cost of providing $12,000 per year to all 253 million adults in the US would be approximately $3.8 trillion annually.",
+          "page_or_section": "Fiscal Analysis, Section 2"
+        },
+        {
+          "claim": "A UBI funded by wealth taxes could be net-neutral or positive for the federal deficit under certain macroeconomic models",
+          "evidence_type": "modeling",
+          "quote": "Under the progressive wealth tax funding scenario, GDP growth of 2.5% over 8 years more than offsets the gross program cost.",
+          "page_or_section": "Funding Scenarios, Section 4.2"
+        }
+      ],
+      "credibility_signals": ["progressive-think-tank", "published", "economist-authored"],
+      "relevance_score": 0.88
+    },
+    {
+      "id": "src-004",
+      "sub_question_id": "sq-001",
+      "title": "Negative Income Tax and Labor Supply: A Meta-Analysis",
+      "url": "https://www.nber.org/papers/sample",
+      "author": "National Bureau of Economic Research",
+      "date": "2018-07-20",
+      "type": "research_paper",
+      "key_claims": [
+        {
+          "claim": "Secondary earners (typically spouses) reduce hours worked more than primary earners in guaranteed income programs",
+          "evidence_type": "meta-analysis",
+          "quote": "The labor supply reduction is concentrated among secondary earners, with an average reduction of 7.3% in hours worked.",
+          "page_or_section": "Findings, p. 8"
+        }
+      ],
+      "credibility_signals": ["peer-reviewed", "nber-working-paper", "meta-analysis", "large-literature-review"],
+      "relevance_score": 0.82
+    },
+    {
+      "id": "src-005",
+      "sub_question_id": "sq-003",
+      "title": "Guaranteed Income and Entrepreneurship: Evidence from Alaska",
+      "url": "https://journals.uchicago.edu/doi/sample",
+      "author": "Ioana Marinescu",
+      "date": "2018-02-01",
+      "type": "research_paper",
+      "key_claims": [
+        {
+          "claim": "Alaska Permanent Fund Dividend recipients show higher rates of self-employment and small business formation",
+          "evidence_type": "empirical",
+          "quote": "The dividend is associated with a statistically significant 17% increase in the probability of self-employment.",
+          "page_or_section": "Entrepreneurship Effects, p. 14"
+        }
+      ],
+      "credibility_signals": ["peer-reviewed", "economics-journal", "natural-experiment"],
+      "relevance_score": 0.85
+    }
+  ],
+  "coverage": {
+    "sub_questions_covered": 3,
+    "sub_questions_total": 6,
+    "gaps": [
+      "sq-004 — long-term fiscal sustainability modeling (need CBO or IMF projections)",
+      "sq-005 — inflation and macroeconomic effects",
+      "sq-006 — political feasibility and implementation precedents"
+    ]
+  }
+}

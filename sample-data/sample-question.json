@@ -1,0 +1,11 @@
+{
+  "question": "What are the economic implications of universal basic income?",
+  "context": "We are evaluating UBI as a policy response to automation-driven job displacement. The analysis should cover labor market effects, fiscal cost and funding mechanisms, behavioral economics (spending patterns, entrepreneurship), international pilot program results, and long-term macroeconomic modeling.",
+  "scope": {
+    "geographic_focus": "global with emphasis on US and EU pilot data",
+    "time_horizon": "near-term (2025-2030) and long-term (2030-2050)",
+    "depth": "deep"
+  },
+  "intended_audience": "Policy researchers and economists",
+  "requested_format": "formal research report with citations"
+}

@@ -1,0 +1,63 @@
+# Deep Research Pipeline Configuration
+
+research:
+  # How deeply to decompose the question
+  decomposition:
+    min_sub_questions: 4
+    max_sub_questions: 8
+    preferred_dimensions:
+      - economic
+      - technical
+      - social
+      - historical
+      - political
+
+  # Source gathering targets
+  gathering:
+    default_sources_per_sub_question: 5
+    min_sources_per_sub_question: 3
+    max_sources_per_sub_question: 10
+    total_minimum_sources: 10
+
+    # Source type priorities (1=highest, 5=lowest)
+    source_type_priority:
+      research_paper: 1
+      government_report: 1
+      research_institute: 2
+      established_news: 3
+      expert_opinion: 3
+      book: 4
+      other: 5
+
+  # Evidence quality thresholds
+  analysis:
+    credibility_thresholds:
+      high: 0.8    # High credibility: peer-reviewed, government, expert-authored
+      medium: 0.5  # Medium: established news, think tanks, industry reports
+      low: 0.0     # Low: everything else (still usable as supporting evidence)
+
+    min_confidence_for_sufficient: 0.70
+    min_evidence_strength_for_sufficient: "moderate"  # strong | moderate | weak | none
+
+  # Report generation
+  report:
+    min_word_count: 1500
+    max_word_count: 3000
+    citation_format: "author-year"  # author-year | numbered | chicago
+
+# Research depth presets
+presets:
+  shallow:
+    decomposition.max_sub_questions: 4
+    gathering.default_sources_per_sub_question: 3
+    gathering.total_minimum_sources: 8
+
+  standard:
+    decomposition.max_sub_questions: 6
+    gathering.default_sources_per_sub_question: 5
+    gathering.total_minimum_sources: 12
+
+  deep:
+    decomposition.max_sub_questions: 8
+    gathering.default_sources_per_sub_question: 7
+    gathering.total_minimum_sources: 20

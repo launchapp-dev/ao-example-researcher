@@ -1,0 +1,197 @@
+phases:
+  decompose-question:
+    mode: agent
+    agent: decomposer
+    directive: |
+      Read the research question from data/input.json (field: "question"). If data/input.json does not exist, use the sample question from sample-data/sample-question.json.
+
+      Decompose the research question into 4–8 focused sub-questions following your system prompt guidelines. Read config/research-config.yaml for target source counts and depth parameters.
+
+      Save the output to data/sub-questions.json using the following structure:
+      {
+        "original_question": "<the question>",
+        "decomposition_strategy": "<brief description of your approach>",
+        "sub_questions": [
+          {
+            "id": "sq-001",
+            "question": "<focused sub-question>",
+            "dimension": "<economic|technical|social|historical|political|other>",
+            "search_strategies": ["<search query 1>", "<search query 2>", ...],
+            "target_source_count": <integer>,
+            "priority": "high|medium|low"
+          }
+        ]
+      }
+
+      Verify you've covered all major dimensions of the question before writing. The sub-questions must together fully answer the original question.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  gather-sources:
+    mode: agent
+    agent: source-gatherer
+    directive: |
+      Read data/sub-questions.json to get the list of sub-questions and their search strategies.
+
+      If data/sources.json already exists, read it first — this means we are in a re-research loop. In that case, also read data/evidence-analysis.json and look at the overall_assessment.recommended_additional_research field. Focus your searches on filling identified gaps rather than re-searching already-covered areas.
+
+      For each sub-question (or gap if re-researching):
+      1. Execute each search strategy using the web-search MCP tool
+      2. For each search result, evaluate if it's a relevant, credible source
+      3. Extract key claims with quotes and credibility signals
+      4. Stop when you reach the target_source_count for that sub-question (or gap is filled)
+
+      Write the complete source collection to data/sources.json using the sources output contract structure. Include a coverage summary showing how many sub-questions are fully covered vs. have gaps.
+
+      Important: Do not fabricate sources. If a search returns no useful results, record that in the gaps field.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    retry_policy:
+      max_attempts: 2
+      on_failure: continue
+
+  analyze-evidence:
+    mode: agent
+    agent: evidence-analyst
+    directive: |
+      Read data/sources.json and data/sub-questions.json.
+
+      For each sub-question, perform a systematic evidence analysis:
+      1. Count credible sources and assess evidence strength (strong/moderate/weak/none)
+      2. Evaluate source credibility distribution (high/medium/low per source)
+      3. Identify and attempt to resolve contradictions between sources
+      4. Score confidence (0–1) for each sub-question
+      5. List specific evidence gaps
+
+      Use the sequential-thinking MCP for any complex contradiction where you need to reason carefully about whether sources truly conflict or just measure different things.
+
+      Produce an overall assessment identifying the strongest and weakest sub-questions and any recommended additional research.
+
+      Write output to data/evidence-analysis.json. Be honest about weak evidence — this is what the sufficiency-judge will use to determine if we need more research.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  judge-sufficiency:
+    mode: agent
+    agent: sufficiency-judge
+    directive: |
+      Read data/evidence-analysis.json, data/sub-questions.json, and data/sources.json.
+
+      Evaluate whether the gathered evidence is sufficient to produce a rigorous research report. Apply the sufficiency criteria from your system prompt carefully.
+
+      Use sequential-thinking MCP to walk through each sub-question's evidence quality before reaching a verdict. Think step by step: Is this sub-question well-evidenced? If not, is this a critical gap or minor weakness?
+
+      Output your decision as a JSON object (this will be your verdict for workflow routing):
+      {
+        "verdict": "sufficient|insufficient|partial",
+        "reasoning": "<3-5 sentence explanation>",
+        "gaps": ["<specific gap 1>", "<specific gap 2>"],
+        "confidence": <0-1 float>,
+        "recommended_focus": "<if partial/insufficient: what searches to run next>"
+      }
+
+      Remember: this is the quality gate. A false "sufficient" verdict produces a weak report. Be rigorous.
+    capabilities:
+      mutates_state: false
+      writes_files: false
+    decision_contract:
+      required_fields:
+        - verdict
+        - reasoning
+        - gaps
+        - confidence
+
+  synthesize-findings:
+    mode: agent
+    agent: synthesizer
+    directive: |
+      Read data/evidence-analysis.json, data/sources.json, and data/sub-questions.json.
+
+      Synthesize the research findings into a unified narrative:
+      1. Formulate a clear, evidence-supported thesis answering the original question
+      2. Identify 4–8 key findings with supporting source IDs, confidence scores, and caveats
+      3. Design a narrative arc (ordered list of report sections)
+      4. Build a citation map: for each source, which sections will cite it and what citation key to use
+      5. Note areas of consensus vs. contested terrain
+
+      Write output to data/synthesis.json. This will be the direct input to the report-writer, so be thorough and precise.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  write-report:
+    mode: agent
+    agent: report-writer
+    directive: |
+      Read data/synthesis.json, data/sources.json, and config/report-template.yaml.
+
+      Write a complete, polished research report following the structure from the template. The report must:
+      - Have a compelling title and metadata header
+      - Include an executive summary (3–5 sentences)
+      - Cover the methodology used
+      - Present each key finding with evidence and inline citations
+      - Have a synthesis section tying findings together
+      - Acknowledge limitations honestly
+      - Include a complete, consistently-formatted reference list
+
+      Use the current timestamp in the filename: reports/report-YYYYMMDD-HHMMSS.md
+
+      Also write reports/latest.md as a symlink-equivalent (just copy the content) so other systems can reliably find the most recent report.
+
+      Every claim must have a citation. Report length: 1500–3000 words.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+      requires_commit: true
+
+  format-output:
+    mode: command
+    command:
+      program: bash
+      args:
+        - "-c"
+        - |
+          set -e
+
+          # Find the most recently written report
+          LATEST=$(ls -t reports/report-*.md 2>/dev/null | head -1)
+          if [ -z "$LATEST" ]; then
+            echo "ERROR: No report found in reports/"
+            exit 1
+          fi
+
+          echo "Latest report: $LATEST"
+
+          # Generate citation index from sources.json
+          if [ -f data/sources.json ]; then
+            echo "Generating citation index..."
+            node -e "
+              const data = JSON.parse(require('fs').readFileSync('data/sources.json', 'utf8'));
+              const sources = data.sources || [];
+              const index = sources.map((s, i) => ({
+                key: s.id,
+                title: s.title,
+                author: s.author,
+                date: s.date,
+                url: s.url,
+                type: s.type,
+                relevance: s.relevance_score
+              }));
+              const output = {
+                generated_at: new Date().toISOString(),
+                total_sources: sources.length,
+                sources: index.sort((a, b) => b.relevance - a.relevance)
+              };
+              require('fs').writeFileSync('reports/citation-index.json', JSON.stringify(output, null, 2));
+              console.log('Citation index written: reports/citation-index.json (' + sources.length + ' sources)');
+            " 2>/dev/null || echo "Skipped citation index (Node.js not available)"
+          fi
+
+          echo "Output formatting complete."
+          echo "  Report: $LATEST"
+          echo "  Citation index: reports/citation-index.json"
+      cwd_mode: project_root
+      timeout_secs: 60
